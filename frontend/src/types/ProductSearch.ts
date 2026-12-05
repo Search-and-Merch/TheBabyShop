@@ -7,6 +7,8 @@ export interface ProductSearchRequest {
   page?: number
   limit?: number
   facets?: Record<string, string[]>
+  /** Keystroke request: returns suggestions and a few products, isn't charged or recorded, and never redirects */
+  autocomplete?: boolean
 }
 
 export interface SearchProduct {
@@ -25,4 +27,36 @@ export interface ProductSearchResult {
   total_pages: number
   products: SearchProduct[]
   facets: FacetResult[]
+  /** Only set when the request had `autocomplete: true` */
+  suggestions: AutocompleteSuggestions | null
+}
+
+export interface SuggestedQuery {
+  /** What to search when it's picked */
+  query: string
+  /** Shown instead of the query when set in the dashboard */
+  label?: string | null
+  /** Pinned to the top by a merchandiser */
+  pinned?: boolean
+}
+
+export interface SuggestedAttribute {
+  facet: string
+  facet_name: string
+  value: string
+}
+
+/** A group of suggestions, in the order to show them. A products section marks where `products` go */
+export type AutocompleteSection =
+  | { type: 'queries', title: string, queries: SuggestedQuery[] }
+  | { type: 'attributes', title: string, facet: string | null, attributes: SuggestedAttribute[] }
+  | { type: 'products', title: string }
+
+export interface AutocompleteSuggestions {
+  /** False when autocomplete is turned off for the feed */
+  enabled: boolean
+  queries: SuggestedQuery[]
+  attributes: SuggestedAttribute[]
+  /** What to show, in order, as set up under Search → Autocomplete in the dashboard */
+  sections: AutocompleteSection[]
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { fetchProductSearch } from '@/api/productSearch'
 import FacetSidebar from '@/components/FacetSidebar'
 import Pagination from '@/components/Pagination'
@@ -23,6 +23,7 @@ function parseFacetsFromParams(params: URLSearchParams): Record<string, string[]
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
 
   const [products, setProducts] = useState<SearchProduct[]>([])
   const [facets, setFacets] = useState<FacetResult[]>([])
@@ -65,6 +66,17 @@ export default function SearchPage() {
     })
       .then((res) => {
         if (cancelled) return
+        // A search redirect sends the shopper elsewhere, e.g. "returns" to the returns page.
+        // Replace this page in history so Back doesn't redirect again.
+        if (res.redirect) {
+          const url = new URL(res.redirect, window.location.origin)
+          if (url.origin === window.location.origin) {
+            navigate(url.pathname + url.search + url.hash, { replace: true })
+          } else {
+            window.location.replace(url.href)
+          }
+          return
+        }
         setProducts(res.products)
         setFacets(res.facets)
         setTotalPages(res.total_pages)

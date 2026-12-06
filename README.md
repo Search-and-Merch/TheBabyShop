@@ -2,7 +2,7 @@
 
 Example e-commerce website using Search & Merch.
 
-<img width="1050" height="1002" alt="image" src="https://github.com/user-attachments/assets/086c0004-f410-4d85-9909-e319a8db963e" />
+<img width="644" height="652" alt="image" src="https://github.com/user-attachments/assets/773f84eb-d05d-4068-992b-1a58d184e18f" />
 
 ---
 

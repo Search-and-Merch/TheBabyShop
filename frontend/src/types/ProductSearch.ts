@@ -9,6 +9,8 @@ export interface ProductSearchRequest {
   facets?: Record<string, string[]>
   /** Keystroke request: returns suggestions and a few products, isn't charged or recorded, and never redirects */
   autocomplete?: boolean
+  /** From the tracker's getSessionId(); omitted without the shopper's consent */
+  session_id?: string
 }
 
 export interface SearchProduct {
@@ -21,12 +23,16 @@ export interface SearchProduct {
 export interface ProductSearchResult {
   search_id: string
   total_count: number
+  /** Matches left after facet filters */
+  filtered_count: number
   redirect: string | null
   page: number
   limit: number
   total_pages: number
   products: SearchProduct[]
   facets: FacetResult[]
+  /** True when the shopper's profile was used to order the products */
+  personalised?: boolean
   /** Only set when the request had `autocomplete: true` */
   suggestions: AutocompleteSuggestions | null
 }

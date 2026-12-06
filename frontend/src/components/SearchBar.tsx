@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { fetchProductSearch } from '@/api/productSearch'
 import { ORGANISATION_ID, SEARCH_ID } from '@/constants'
 import type { AutocompleteSection, AutocompleteSuggestions, SearchProduct } from '@/types/ProductSearch'
-import { track, type SearchClickData } from '@/tracking'
+import { sessionId, track, type SearchClickData } from '@/tracking'
 
 const NO_SUGGESTIONS: AutocompleteSuggestions = { enabled: true, queries: [], attributes: [], sections: [] }
 
@@ -61,6 +61,7 @@ export default function SearchBar() {
           query,
           limit: 5,
           autocomplete: true,
+          session_id: sessionId(),
         })
         if (cancelled) return
         setResults(res.products.slice(0, 5))
@@ -176,7 +177,7 @@ export default function SearchBar() {
                 {section.type === 'attributes' && section.attributes.map(({ facet, facet_name, value }) => (
                   <li key={`a:${facet}:${value}`}>
                     <button
-                      onMouseDown={e => { e.preventDefault(); trackClick('attributes', value); go(`/shop?f_${facet}=${encodeURIComponent(value)}`) }}
+                      onMouseDown={e => { e.preventDefault(); trackClick('attributes', value); go(`/all-products?f_${facet}=${encodeURIComponent(value)}`) }}
                       className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-blue-50 transition-colors"
                     >
                       <span className="truncate">{value}</span>

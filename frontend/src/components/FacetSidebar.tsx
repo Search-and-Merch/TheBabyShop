@@ -44,7 +44,8 @@ export default function FacetSidebar({ facets, selected, onChange, onClear }: Pr
           </button>
         )}
       </div>
-      <div className={`space-y-6 overflow-y-auto scrollbar-hide ${open ? 'block' : 'hidden'} sm:block`}>
+      {/* Padding (offset by the negative margin) keeps the checkboxes and their focus rings clear of the scroll clip. */}
+      <div className={`-mx-1 px-1 pb-1 space-y-6 overflow-y-auto scrollbar-hide ${open ? 'block' : 'hidden'} sm:block`}>
         {facets.map((facet) => (
           <div key={facet.slug}>
             <h3 className="text-sm font-semibold text-gray-700 mb-2">{facet.name}</h3>

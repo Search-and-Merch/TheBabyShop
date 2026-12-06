@@ -16,6 +16,8 @@ export interface ProductRecommendationResult {
   limit: number
   total_pages: number
   products: ScoredProduct[]
+  /** True when the shopper's profile was used to order the products. */
+  personalised?: boolean
 }
 
 export interface ProductRecommendationsRequest {
@@ -23,4 +25,6 @@ export interface ProductRecommendationsRequest {
   recommendationId: string
   page: number
   limit: number
+  /** From the tracker's getSessionId(); omitted without the shopper's consent. */
+  session_id?: string
 }

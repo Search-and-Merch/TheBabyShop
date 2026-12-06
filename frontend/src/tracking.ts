@@ -1,4 +1,4 @@
-import { sendEvent, type EventType } from '@searchandmerch/tracking'
+import { getSessionId, sendEvent, type EventType } from '@searchandmerch/tracking'
 import { TRACKING_ID } from '@/constants'
 
 export type { SearchClickData } from '@searchandmerch/tracking'
@@ -7,4 +7,10 @@ export type { SearchClickData } from '@searchandmerch/tracking'
 export function track(type: EventType, data: unknown) {
   if (!TRACKING_ID) return
   sendEvent(type, data)
+}
+
+/** The shopper's session id for personalised results, or undefined without their consent. */
+export function sessionId(): string | undefined {
+  if (!TRACKING_ID) return undefined
+  return getSessionId() ?? undefined
 }

@@ -44,12 +44,12 @@ function ProductDetails({ product }: { product: ProductDetailProduct }) {
         <nav className="text-sm text-gray-400 mb-4">
           <Link to="/" className="hover:text-cyan-700">Home</Link>
           <span className="mx-2">/</span>
-          <Link to="/shop" className="hover:text-cyan-700">Shop</Link>
+          <Link to="/all-products" className="hover:text-cyan-700">All Products</Link>
           {category && (
             <>
               <span className="mx-2">/</span>
               <Link
-                to={`/shop?f_category=${encodeURIComponent(category)}`}
+                to={`/all-products?f_category=${encodeURIComponent(category)}`}
                 className="hover:text-cyan-700"
               >
                 {category}
@@ -160,8 +160,8 @@ export default function ProductPage() {
           <div className="text-center py-20 text-gray-400">
             <p className="text-5xl mb-3">🧸</p>
             <p className="text-base mb-4">Product not found.</p>
-            <Link to="/shop" className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              Back to the shop →
+            <Link to="/all-products" className="text-sm font-semibold underline text-cyan-600 hover:text-cyan-700">
+              Back to all products →
             </Link>
           </div>
         ) : error ? (

@@ -10,9 +10,9 @@ type CTAVideoProps = {
 
 export default function CTAVideo({ video, heading, description, ctaText, ctaLink }: CTAVideoProps) {
   return (
-    <section className="relative overflow-hidden py-42 px-4">
+    <section className="relative overflow-hidden py-20 lg:py-46 lg:pb-56 px-4">
       <video
-        className="absolute inset-0 w-full h-full object-cover brightness-40"
+        className="absolute inset-0 w-full h-full object-cover brightness-80"
         src={video}
         autoPlay
         muted

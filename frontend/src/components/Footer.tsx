@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { DOCS_URL } from '@/constants'
+import { openCookieSettings } from '@/consent'
 
 const FOOTER_LINKS = [
   {
@@ -30,7 +31,7 @@ export default function Footer() {
 
   return (
     <>
-    <section className="bg-gradient-to-r from-cyan-50 to-blue-50 border-t border-cyan-100 mt-12">
+    <section className="bg-gradient-to-r from-cyan-50 to-blue-50 border-t border-cyan-100">
       <div className="container mx-auto px-4 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="text-center md:text-left">
           <h2 className="text-2xl font-bold text-cyan-800">Join The Baby Shop newsletter</h2>
@@ -79,6 +80,13 @@ export default function Footer() {
         >
           Read the Search &amp; Merch Docs
         </a>
+        <button
+          type="button"
+          onClick={openCookieSettings}
+          className="cursor-pointer text-cyan-200 hover:text-white transition-colors"
+        >
+          Cookie settings
+        </button>
       </div>
       <div className="border-t border-cyan-800">
         <div className="container mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center sm:text-left">

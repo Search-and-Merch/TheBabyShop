@@ -7,6 +7,7 @@ import ProductCard from '@/components/ProductCard'
 import { ORGANISATION_ID, SEARCH_ID } from '@/constants'
 import type { FacetResult, FeedListProduct } from '@/types/ProductList'
 import type { SearchProduct } from '@/types/ProductSearch'
+import { sessionId } from '@/tracking'
 
 const PAGE_SIZE = 12
 
@@ -28,7 +29,8 @@ export default function SearchPage() {
   const [products, setProducts] = useState<SearchProduct[]>([])
   const [facets, setFacets] = useState<FacetResult[]>([])
   const [totalPages, setTotalPages] = useState(1)
-  const [totalCount, setTotalCount] = useState(0)
+  const [filteredCount, setFilteredCount] = useState(0)
+  const [personalised, setPersonalised] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -41,7 +43,7 @@ export default function SearchPage() {
       setProducts([])
       setFacets([])
       setTotalPages(1)
-      setTotalCount(0)
+      setFilteredCount(0)
       setLoading(false)
       return
     }
@@ -63,6 +65,7 @@ export default function SearchPage() {
       page,
       limit: PAGE_SIZE,
       facets: Object.keys(selectedFacets).length ? selectedFacets : undefined,
+      session_id: sessionId(),
     })
       .then((res) => {
         if (cancelled) return
@@ -80,7 +83,8 @@ export default function SearchPage() {
         setProducts(res.products)
         setFacets(res.facets)
         setTotalPages(res.total_pages)
-        setTotalCount(res.total_count)
+        setFilteredCount(res.filtered_count)
+        setPersonalised(res.personalised ?? false)
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e.message)
@@ -132,7 +136,14 @@ export default function SearchPage() {
         {loading ? (
           <div className="mt-1 h-5 w-24 bg-gray-100 rounded animate-pulse" />
         ) : !error && query && (
-          <p className="text-sm text-gray-500 mt-1">{totalCount} products</p>
+          <p className="text-sm text-gray-500 mt-1">
+            {filteredCount} products
+            {personalised && (
+              <span className="ml-2 rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-semibold text-cyan-700">
+                Sorted for you
+              </span>
+            )}
+          </p>
         )}
       </div>
 

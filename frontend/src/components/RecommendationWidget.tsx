@@ -4,6 +4,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
 import { fetchProductRecommendations } from '@/api/productRecommendations'
 import { ORGANISATION_ID, RECOMMENDATION_ID } from '@/constants'
 import type { ScoredProduct } from '@/types/ProductRecommendations'
+import { sessionId } from '@/tracking'
 
 const PLACEHOLDER_COLORS = ['bg-blue-100', 'bg-blue-100', 'bg-yellow-100', 'bg-green-100', 'bg-purple-100']
 
@@ -45,6 +46,7 @@ function RecommendedProductCard({ product, index }: { product: ScoredProduct; in
 export default function RecommendationWidget() {
   const [products, setProducts] = useState<ScoredProduct[]>([])
   const [title, setTitle] = useState('')
+  const [personalised, setPersonalised] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [atStart, setAtStart] = useState(true)
@@ -74,10 +76,12 @@ export default function RecommendationWidget() {
       recommendationId: RECOMMENDATION_ID,
       page: 1,
       limit: 8,
+      session_id: sessionId(),
     })
       .then((res) => {
         setProducts(res.products)
         setTitle(res.recommendation_name)
+        setPersonalised(res.personalised ?? false)
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false))
@@ -105,7 +109,14 @@ export default function RecommendationWidget() {
   return (
     <section className="py-10 border-t border-gray-100">
       <div className="container mx-auto px-4">
-        <h2 className="text-xl font-bold text-gray-800 mb-5">{title || 'You Might Like'}</h2>
+        <div className="flex items-center gap-3 mb-5">
+          <h2 className="text-xl font-bold text-gray-800">{title || 'You Might Like'}</h2>
+          {personalised && (
+            <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-semibold text-cyan-700">
+              Picked for you
+            </span>
+          )}
+        </div>
         <div className="relative">
           {!atStart && (
             <button

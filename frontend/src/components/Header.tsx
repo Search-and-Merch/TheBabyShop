@@ -1,4 +1,6 @@
 import { Link, NavLink } from 'react-router'
+import { ShoppingBagIcon } from '@heroicons/react/24/outline'
+import { useBasket } from '@/basket'
 import SearchBar from './SearchBar'
 import theBabyShopLogo from './the-baby-shop-logo.png'
 
@@ -12,6 +14,7 @@ const NAV_LINKS = [
 ]
 
 export default function Header() {
+  const { count } = useBasket()
 
   const activeNavLinkClass = 'text-cyan-600 border-cyan-500';
   const inactiveNavLinkClass = 'text-gray-600 hover:text-cyan-700 transition-colors';
@@ -39,6 +42,18 @@ export default function Header() {
           ))}
           <SearchBar />
         </nav>
+        <NavLink
+          to="/basket"
+          aria-label={count > 0 ? `Basket, ${count} ${count === 1 ? 'item' : 'items'}` : 'Basket'}
+          className={({ isActive }) =>
+            `relative ml-auto shrink-0 ${isActive ? 'text-cyan-600' : inactiveNavLinkClass}`
+          }
+        >
+          <ShoppingBagIcon className="w-7 h-7" aria-hidden="true" />
+          {count > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-cyan-500 ring-2 ring-white" />
+          )}
+        </NavLink>
       </div>
     </header>
   )

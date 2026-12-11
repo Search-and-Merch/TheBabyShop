@@ -35,9 +35,9 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_DOCS_URL: https://docs.dev.searchandmerch.com
           VITE_ORGANISATION_ID: ${{ secrets.VITE_ORGANISATION_ID }}
-          VITE_FEED_ID : ${{ secrets.VITE_FEED_ID }}
+          VITE_FEED_ID: ${{ secrets.VITE_FEED_ID }}
           VITE_SEARCH_ID: ${{ secrets.VITE_SEARCH_ID }}
-          VITE_RECOMMENDATION_ID : ${{ secrets.VITE_RECOMMENDATION_ID }}
+          VITE_RECOMMENDATION_ID: ${{ secrets.VITE_RECOMMENDATION_ID }}
           VITE_TRACKING_ID: ${{ secrets.VITE_TRACKING_ID }}
           VITE_TRACKING_URL: ${{ secrets.VITE_TRACKING_URL }}
         run: bun run build
@@ -53,6 +53,56 @@ jobs:
           aws s3 sync frontend/dist/ s3://${{ secrets.S3_BUCKET_NAME }} --delete
 
       - name: Invalidate CloudFront (dev)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
+
+  # Waits for approval: the production environment's required
+  # reviewers gate this job (Review deployments on the run).
+  # Rebuilt rather than reusing the dev dist/: Vite bakes the VITE_*
+  # values in at build time, and production has its own secrets.
+  build-and-deploy-prod:
+    name: Build & Deploy (prod)
+    needs: build-and-deploy-dev
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Build (prod)
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_DOCS_URL: https://docs.searchandmerch.com
+          VITE_ORGANISATION_ID: ${{ secrets.VITE_ORGANISATION_ID }}
+          VITE_FEED_ID: ${{ secrets.VITE_FEED_ID }}
+          VITE_SEARCH_ID: ${{ secrets.VITE_SEARCH_ID }}
+          VITE_RECOMMENDATION_ID: ${{ secrets.VITE_RECOMMENDATION_ID }}
+          VITE_TRACKING_ID: ${{ secrets.VITE_TRACKING_ID }}
+          VITE_TRACKING_URL: ${{ secrets.VITE_TRACKING_URL }}
+        run: bun run build
+
+      - name: Configure AWS credentials (prod)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Upload to S3 (prod)
+        run: |
+          aws s3 sync frontend/dist/ s3://${{ secrets.S3_BUCKET_NAME }} --delete
+
+      - name: Invalidate CloudFront (prod)
         run: |
           aws cloudfront create-invalidation \
             --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \

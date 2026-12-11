@@ -1,25 +1,27 @@
 import { useState } from 'react'
 import { CheckIcon, ShoppingBagIcon } from '@heroicons/react/20/solid'
 import { addToBasket } from '@/api/basket'
+import AddedToBasketModal from '@/components/AddedToBasketModal'
 import { track } from '@/tracking'
+import type { BasketItem, BasketProduct } from '@/types/Basket'
 
 interface Props {
-  sku: string
-  productId?: string
-  price?: number | null
+  product: BasketProduct
   disabled?: boolean
   className?: string
 }
 
-export default function AddToBasketButton({ sku, productId, price, disabled = false, className = '' }: Props) {
+export default function AddToBasketButton({ product, disabled = false, className = '' }: Props) {
   const [status, setStatus] = useState<'idle' | 'adding' | 'added' | 'error'>('idle')
+  const [added, setAdded] = useState<BasketItem | null>(null)
 
   const handleClick = async () => {
-    track('add_to_basket', { product_id: productId, sku, quantity: 1, price })
+    track('add_to_basket', { product_id: product.id, sku: product.sku, quantity: 1, price: product.price })
     setStatus('adding')
     try {
-      await addToBasket(sku, 1)
+      await addToBasket(product, 1)
       setStatus('added')
+      setAdded({ product, quantity: 1 })
     } catch {
       setStatus('error')
     }
@@ -43,6 +45,7 @@ export default function AddToBasketButton({ sku, productId, price, disabled = fa
       {status === 'error' && (
         <p role="alert" className="mt-2 text-sm text-red-700">Couldn't add to basket. Please try again.</p>
       )}
+      {added && <AddedToBasketModal item={added} onClose={() => setAdded(null)} />}
     </div>
   )
 }

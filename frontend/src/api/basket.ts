@@ -1,3 +1,6 @@
+import { addItem, basketCount } from '@/basket'
+import type { BasketProduct } from '@/types/Basket'
+
 export interface AddToBasketResult {
   sku: string
   quantity: number
@@ -5,11 +8,9 @@ export interface AddToBasketResult {
   basket_count: number
 }
 
-let basketCount = 0
-
-/** Demo only: there's no basket service, so this resolves a successful response without a fetch. */
-export async function addToBasket(sku: string, quantity = 1): Promise<AddToBasketResult> {
+/** Demo only: there's no basket service, so this adds to the local basket after a simulated round trip. */
+export async function addToBasket(product: BasketProduct, quantity = 1): Promise<AddToBasketResult> {
   await new Promise((resolve) => setTimeout(resolve, 300))
-  basketCount += quantity
-  return { sku, quantity, basket_count: basketCount }
+  addItem(product, quantity)
+  return { sku: product.sku, quantity, basket_count: basketCount() }
 }

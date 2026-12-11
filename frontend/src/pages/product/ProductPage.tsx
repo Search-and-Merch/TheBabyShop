@@ -23,6 +23,7 @@ function getNumberField(product: ProductDetailProduct, key: string): number | nu
 
 function ProductDetails({ product }: { product: ProductDetailProduct }) {
   const name = getStringField(product, 'name', 'title') ?? product.sku
+  const slug = getStringField(product, 'slug') ?? product.sku
   const imageUrl = getStringField(product, 'image_url', 'image', 'image_link')
   const category = getStringField(product, 'category')
   const description = getStringField(product, 'description')
@@ -85,9 +86,7 @@ function ProductDetails({ product }: { product: ProductDetailProduct }) {
         )}
 
         <AddToBasketButton
-          sku={product.sku}
-          productId={product.id}
-          price={price}
+          product={{ id: product.id, sku: product.sku, slug, name, imageUrl, price, rating }}
           disabled={inStock === false}
           className="mt-8"
         />

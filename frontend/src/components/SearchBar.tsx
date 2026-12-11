@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fetchProductSearch } from '@/api/productSearch'
 import { ORGANISATION_ID, SEARCH_ID } from '@/constants'
-import type { AutocompleteSection, AutocompleteSuggestions, SearchProduct } from '@/types/ProductSearch'
+import type { AutocompleteSection, AutocompleteSuggestions, InterpretedQuery, SearchProduct } from '@/types/ProductSearch'
 import { sessionId, track, type SearchClickData } from '@/tracking'
 
 const NO_SUGGESTIONS: AutocompleteSuggestions = { enabled: true, queries: [], attributes: [], sections: [] }
@@ -29,6 +29,8 @@ export default function SearchBar() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchProduct[]>([])
   const [suggestions, setSuggestions] = useState<AutocompleteSuggestions>(NO_SUGGESTIONS)
+  // The filters read from what's been typed so far ("car seats under £200 "), which narrow the products.
+  const [interpreted, setInterpreted] = useState<InterpretedQuery | null>(null)
   const [searchedQuery, setSearchedQuery] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   // True while the shopper is using the search bar, so an empty box shows every product.
@@ -43,6 +45,7 @@ export default function SearchBar() {
     if (!query.trim() && !browsing) {
       setResults([])
       setSuggestions(NO_SUGGESTIONS)
+      setInterpreted(null)
       setSearchedQuery(null)
       setOpen(false)
       setLoading(false)
@@ -66,6 +69,7 @@ export default function SearchBar() {
         if (cancelled) return
         setResults(res.products.slice(0, 5))
         setSuggestions(res.suggestions ?? NO_SUGGESTIONS)
+        setInterpreted(res.interpreted_query?.relaxed ? null : (res.interpreted_query ?? null))
         setSearchedQuery(query.trim())
         setOpen(true)
       } catch {
@@ -158,6 +162,19 @@ export default function SearchBar() {
 
       {open && hasAnything && (
         <div className="absolute left-0 top-full mt-1 w-72 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden z-50 divide-y divide-gray-100">
+          {interpreted && interpreted.chips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 px-3 py-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Showing</span>
+              {interpreted.chips.map((chip) => (
+                <span
+                  key={`${chip.facet}:${chip.value}`}
+                  className="rounded-full bg-cyan-50 border border-cyan-200 px-2 py-0.5 text-xs font-medium text-cyan-800"
+                >
+                  {chip.label}
+                </span>
+              ))}
+            </div>
+          )}
           {sections.map((section, i) => (
             <div key={`${section.type}:${i}`} className="py-1">
               <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">

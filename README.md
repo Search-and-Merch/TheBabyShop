@@ -15,13 +15,13 @@ Example e-commerce website using Search & Merch.
 - [x] Basic Search
 - [x] Basic Recommendations
 - [x] PDP
-- [ ] Add To Basket
-- [ ] Checkout
+- [x] Add To Basket
+- [x] Checkout
 - [x] **Integrate Search & Merch client-side tracking and conversions**
   - [ ] Click Recommendation
   - [x] View Lister
   - [x] View Product
   - [x] Search
   - [x] Add To Basket
-  - [ ] Purchase
-- [ ] Implement a React library example
+  - [x] Purchase
+- [x] Implement a React library example

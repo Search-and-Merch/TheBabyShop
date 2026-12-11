@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { fetchProductSearch } from '@/api/productSearch'
 import FacetSidebar from '@/components/FacetSidebar'
+import InterpretationChips from '@/components/InterpretationChips'
 import Pagination from '@/components/Pagination'
 import ProductCard from '@/components/ProductCard'
 import { ORGANISATION_ID, SEARCH_ID } from '@/constants'
 import type { FacetResult, FeedListProduct } from '@/types/ProductList'
-import type { SearchProduct } from '@/types/ProductSearch'
+import type { InterpretedChip, InterpretedQuery, SearchProduct } from '@/types/ProductSearch'
 import { sessionId } from '@/tracking'
 
 const PAGE_SIZE = 12
@@ -31,19 +32,23 @@ export default function SearchPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [filteredCount, setFilteredCount] = useState(0)
   const [personalised, setPersonalised] = useState(false)
+  const [interpreted, setInterpreted] = useState<InterpretedQuery | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const query = searchParams.get('q') ?? ''
   const page = Number(searchParams.get('page') ?? 1)
   const selectedFacets = parseFacetsFromParams(searchParams)
+  // Removing the last word chip can leave only filters, which still search.
+  const searching = Boolean(query.trim()) || Object.keys(selectedFacets).length > 0
 
   useEffect(() => {
-    if (!query.trim()) {
+    if (!searching) {
       setProducts([])
       setFacets([])
       setTotalPages(1)
       setFilteredCount(0)
+      setInterpreted(null)
       setLoading(false)
       return
     }
@@ -85,6 +90,7 @@ export default function SearchPage() {
         setTotalPages(res.total_pages)
         setFilteredCount(res.filtered_count)
         setPersonalised(res.personalised ?? false)
+        setInterpreted(res.interpreted_query?.relaxed ? null : (res.interpreted_query ?? null))
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e.message)
@@ -111,6 +117,27 @@ export default function SearchPage() {
     setSearchParams(next)
   }
 
+  /**
+   * Searches the rest of the query with the other filters read from it as ordinary facet
+   * selections, so they show in the sidebar and aren't read again.
+   */
+  function handleRemoveChip(removed: InterpretedChip) {
+    if (!interpreted) return
+    const next = new URLSearchParams(searchParams)
+    if (interpreted.text) next.set('q', interpreted.text)
+    else next.delete('q')
+    for (const [slug, values] of Object.entries(interpreted.facets)) {
+      const kept = [...new Set([
+        ...(selectedFacets[slug] ?? []),
+        ...values.filter((v) => !(slug === removed.facet && v === removed.value)),
+      ])]
+      if (kept.length) next.set(`f_${slug}`, kept.join(','))
+      else next.delete(`f_${slug}`)
+    }
+    next.delete('page')
+    setSearchParams(next)
+  }
+
   function handleClearFacets() {
     const next = new URLSearchParams(searchParams)
     for (const key of [...next.keys()]) {
@@ -131,11 +158,11 @@ export default function SearchPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">
-          {query ? `Search results for "${query}"` : 'Search'}
+          {query ? `Search results for "${query}"` : searching ? 'Search results' : 'Search'}
         </h1>
         {loading ? (
           <div className="mt-1 h-5 w-24 bg-gray-100 rounded animate-pulse" />
-        ) : !error && query && (
+        ) : !error && searching && (
           <p className="text-sm text-gray-500 mt-1">
             {filteredCount} products
             {personalised && (
@@ -145,6 +172,7 @@ export default function SearchPage() {
             )}
           </p>
         )}
+        {!loading && interpreted && <InterpretationChips chips={interpreted.chips} onRemove={handleRemoveChip} />}
       </div>
 
       {error && (
@@ -154,7 +182,7 @@ export default function SearchPage() {
       )}
 
       <div className="flex max-sm:flex-col gap-8 items-start">
-        {query && <FacetSidebar facets={facets} selected={selectedFacets} onChange={handleFacetChange} onClear={handleClearFacets} />}
+        {searching && <FacetSidebar facets={facets} selected={selectedFacets} onChange={handleFacetChange} onClear={handleClearFacets} />}
 
         <div className="flex-1 w-full">
           {loading ? (
@@ -167,7 +195,7 @@ export default function SearchPage() {
             <div className="text-center py-20 text-gray-400">
               <p className="text-5xl mb-3">🔍</p>
               <p className="text-base">
-                {query ? 'No products found for your search.' : 'Enter a search term to get started.'}
+                {searching ? 'No products found for your search.' : 'Enter a search term to get started.'}
               </p>
             </div>
           ) : (

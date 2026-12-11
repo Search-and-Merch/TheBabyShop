@@ -35,6 +35,28 @@ export interface ProductSearchResult {
   personalised?: boolean
   /** Only set when the request had `autocomplete: true` */
   suggestions: AutocompleteSuggestions | null
+  /** Filters read out of the query ("nike under £80"), or null when none were */
+  interpreted_query?: InterpretedQuery | null
+}
+
+export interface InterpretedQuery {
+  /** The query without the parts read as filters */
+  text: string
+  /** The filters read, in the request's `facets` format */
+  facets: Record<string, string[]>
+  chips: InterpretedChip[]
+  /** True when the filters found nothing, so the query was matched as typed instead */
+  relaxed: boolean
+}
+
+export interface InterpretedChip {
+  facet: string
+  facet_name: string
+  value: string
+  /** What to show, e.g. "Under £80" */
+  label: string
+  /** The words of the query it was read from */
+  matched: string
 }
 
 export interface SuggestedQuery {

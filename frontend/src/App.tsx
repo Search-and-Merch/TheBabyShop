@@ -10,6 +10,8 @@ import CarSeatsPage from './pages/car-seats/CarSeatsPage'
 import NurseryPage from './pages/nursery/NurseryPage'
 import FeedingPage from './pages/feeding/FeedingPage'
 import ProductPage from './pages/product/ProductPage'
+import BasketPage from './pages/basket/BasketPage'
+import OrderConfirmationPage from './pages/order-confirmation/OrderConfirmationPage'
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
           <Route path="/nursery" element={<NurseryPage />} />
           <Route path="/feeding" element={<FeedingPage />} />
           <Route path="/product/:slug" element={<ProductPage />} />
+          <Route path="/basket" element={<BasketPage />} />
+          <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
         </Routes>
       </main>
       <Footer />

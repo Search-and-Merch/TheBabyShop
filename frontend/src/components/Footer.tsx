@@ -76,14 +76,14 @@ export default function Footer() {
           href={DOCS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-white hover:text-cyan-800 font-medium transition-colors"
+          className="text-white underline transition-colors"
         >
-          Read the Search &amp; Merch Docs
+          Search &amp; Merch Docs
         </a>
         <button
           type="button"
           onClick={openCookieSettings}
-          className="cursor-pointer text-cyan-200 hover:text-white transition-colors"
+          className="cursor-pointer text-white underline transition-colors"
         >
           Cookie settings
         </button>
